@@ -24,7 +24,7 @@ queue.json
 *.aac
 *.opus
 *.zip
-media/
+/media/
 # misc
 .DS_Store
 node_modules/
