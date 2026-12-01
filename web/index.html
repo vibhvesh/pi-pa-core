@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>Pi PA</title>
+<link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+<header>
+  <div class="brand">📢 Pi PA</div>
+  <div class="badges">
+    <span id="outBadge" class="badge">…</span>
+    <span id="talkBadge" class="badge talk hidden"></span>
+  </div>
+</header>
+<div id="secureWarn" class="warn hidden">
+  🎤 The microphone needs a secure page. <a id="httpsLink" href="#">Open the HTTPS version</a>
+  (tap "Advanced → Proceed" once on the certificate warning). Library, queue and schedules work here too.
+</div>
+
+<main>
+  <!-- TALK -->
+  <section id="tab-talk" class="tab active">
+    <label class="row">Your name <input id="name" maxlength="32" placeholder="e.g. Ravi"></label>
+    <button id="pttBtn" class="ptt" aria-label="Hold to talk">
+      <span class="ptt-icon">🎙️</span><span id="pttLabel">HOLD TO TALK</span>
+    </button>
+    <div class="meter"><div id="meterBar"></div></div>
+    <p id="pttStatus" class="muted center">Hold the button (or Space) and speak. Music pauses while you talk.</p>
+    <div class="card"><h3>Recent talks</h3><ul id="talkLog" class="list small"></ul></div>
+  </section>
+
+  <!-- LIBRARY -->
+  <section id="tab-library" class="tab">
+    <div class="row"><input id="search" type="search" placeholder="Search title, artist, album…">
+      <select id="folder"></select></div>
+    <div class="row">
+      <button id="playAll">▶ Play these</button><button id="queueAll">＋ Queue these</button>
+      <button id="selMode">☑ Select</button><button id="rescan" class="admin-only">↻ Rescan</button>
+    </div>
+    <div id="selBar" class="card hidden"><span id="selCount">0 selected</span>
+      <button id="selPlay">▶ Play</button><button id="selQueue">＋ Queue</button>
+      <button id="selSchedule" class="primary admin-only">⏰ Schedule…</button><button id="selClear">✕</button></div>
+    <details class="card" id="plCard"><summary>📃 Playlists <span id="plCount" class="muted small"></span></summary>
+      <ul id="playlists" class="list"></ul></details>
+    <p id="libInfo" class="muted small"></p>
+    <ul id="tracks" class="list"></ul>
+  </section>
+
+  <!-- QUEUE -->
+  <section id="tab-queue" class="tab">
+    <div class="card now">
+      <div class="muted small" id="nowLayer">Now playing</div>
+      <div id="nowTitle" class="now-title">—</div>
+      <div id="nowSub" class="muted small"></div>
+      <div class="row admin-only transport">
+        <button data-act="resume">▶</button><button data-act="pause">⏸</button>
+        <button data-act="skip">⏭</button><button data-act="stop">⏹</button>
+      </div>
+      <label class="row admin-only">🔊 <input id="volume" type="range" min="0" max="100"></label>
+    </div>
+    <p id="deferred" class="warn hidden"></p>
+    <h3>Up next</h3>
+    <ul id="queue" class="list"></ul>
+    <button id="clearQueue" class="danger admin-only">Clear queue</button>
+  </section>
+
+  <!-- SCHEDULE -->
+  <section id="tab-schedule" class="tab">
+    <ul id="schedule" class="list"></ul>
+    <div class="card admin-only" id="sForm">
+      <h3 id="sFormTitle">Add schedule</h3>
+      <div class="row"><input id="sName" placeholder="Name (e.g. Morning music)"><input id="sTime" type="time" value="09:00"></div>
+      <div class="row"><select id="sRepeat">
+        <option value="daily">Every day</option><option value="weekdays">Weekdays (Mon–Fri)</option>
+        <option value="weekends">Weekends</option><option value="custom">Pick days…</option><option value="once">Once on a date</option>
+      </select><input id="sDate" type="date" class="hidden"></div>
+      <div class="days hidden" id="sDays"></div>
+      <div class="row"><select id="sType">
+        <option value="folder">Play a folder</option><option value="playlist">Play a playlist</option>
+        <option value="tracks">Play selected tracks</option></select>
+        <select id="sFolder"></select><select id="sPlaylist" class="hidden"></select></div>
+      <p id="sTracks" class="muted small hidden"></p>
+      <label class="row">🔊 Volume <input id="sVolOn" type="checkbox"> <input id="sVol" type="range" min="0" max="100" value="70" disabled><span id="sVolV" class="small">keep</span></label>
+      <label class="row"><input id="sShuffle" type="checkbox"> Shuffle</label>
+      <div class="row"><button id="sSave" class="primary">Add</button><button id="sCancel" class="hidden">Cancel</button></div>
+      <p id="sErr" class="err"></p>
+      <p class="muted small">Talk (PTT) always wins: a schedule that fires while someone is talking starts right after they finish.</p>
+    </div>
+    <div class="card"><h3>Last runs</h3><ul id="fired" class="list small"></ul></div>
+  </section>
+
+  <!-- OUTPUT -->
+  <section id="tab-output" class="tab">
+    <div class="card"><h3>Speaker output</h3>
+      <ul id="sinks" class="list"></ul>
+      <p id="outErr" class="err"></p>
+      <div class="row admin-only"><button id="testTone">🔔 Test chime</button><button id="refreshOut">↻ Refresh</button></div>
+      <p class="muted small">Auto picks USB sound card → Bluetooth speaker (when connected) → 3.5 mm jack → HDMI.</p>
+    </div>
+    <div class="card"><h3>Bluetooth speaker</h3>
+      <div class="row admin-only"><button id="btScan" class="primary">🔍 Scan (8 s)</button><span id="btState" class="muted small"></span></div>
+      <ul id="btDevices" class="list"></ul>
+      <p class="muted small">Put the speaker in pairing mode, scan, then Connect. It is remembered and reconnects automatically.
+        Bluetooth adds ~0.2–0.3 s delay to Talk.</p>
+    </div>
+    <div class="card"><h3>Admin</h3>
+      <div class="row"><input id="pin" type="password" inputmode="numeric" placeholder="Admin PIN"><button id="pinSave">Save</button></div>
+      <p id="adminState" class="muted small"></p></div>
+    <p class="muted small">Open <b>http://pa.local</b> or <b>http://10.42.0.1</b> on the PA Wi-Fi. <span id="ver"></span></p>
+  </section>
+</main>
+
+<nav>
+  <button data-tab="talk" class="active">🎙️<span>Talk</span></button>
+  <button data-tab="library">🎵<span>Library</span></button>
+  <button data-tab="queue">📃<span>Queue</span></button>
+  <button data-tab="schedule">⏰<span>Schedule</span></button>
+  <button data-tab="output">🔊<span>Output</span></button>
+</nav>
+<div id="toast" class="toast hidden"></div>
+<script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

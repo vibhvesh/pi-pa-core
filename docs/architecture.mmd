@@ -1,0 +1,46 @@
+flowchart LR
+  subgraph Phones["📱 Phones / laptops on the PA Wi-Fi"]
+    UI["Web app<br/>Talk · Library · Queue · Schedule · Output"]
+  end
+  subgraph Pi["Raspberry Pi (Bookworm)"]
+    AP["NetworkManager hotspot<br/>wlan0 · 10.42.0.1 · pa.local"]
+    API["FastAPI server<br/>HTTP :80 + HTTPS :443"]
+    ARB{"Priority arbiter<br/>PTT always wins"}
+    ENG["Playback engine<br/>queue + schedule blocks"]
+    SCH["Scheduler<br/>daily / weekdays / once"]
+    IDX[("Media index<br/>SQLite + mutagen")]
+    W["Watcher<br/>inotify + /media mounts"]
+    MPV["mpv (music)"]
+    PCAT["pacat (voice)"]
+    PW["PipeWire mixer<br/>default sink = chosen output"]
+    OUT["Output manager<br/>pactl"]
+    BT["Bluetooth manager<br/>bluetoothctl"]
+  end
+  SD[/"SD card music folder<br/>+ USB sticks"/]
+  SPK1["🔌 USB sound card"]
+  SPK2["🔵 Bluetooth speaker"]
+  SPK3["🎧 3.5 mm jack (Pi 3/4)"]
+  SPK4["🖥️ HDMI"]
+
+  UI -->|Wi-Fi| AP --> API
+  UI -->|"hold-to-talk PCM over WSS"| API
+  API --> ARB
+  API --> ENG
+  API --> SCH
+  API --> OUT
+  API --> BT
+  SCH -->|fires block| ENG
+  ARB -->|"pause / duck, defer schedules"| ENG
+  ARB --> PCAT
+  ENG --> MPV
+  ENG --> IDX
+  W --> IDX
+  SD --> W
+  MPV --> PW
+  PCAT --> PW
+  OUT -->|set-default-sink| PW
+  BT -->|pair / connect| SPK2
+  PW --> SPK1
+  PW --> SPK2
+  PW --> SPK3
+  PW --> SPK4

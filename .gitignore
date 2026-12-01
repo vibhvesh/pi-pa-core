@@ -1,0 +1,30 @@
+# python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+venv/
+.venv/
+*.egg-info/
+# runtime data / secrets
+*.db
+*.db-*
+*.key
+*.crt
+*.pem
+pa.env
+install.conf
+queue.json
+.env
+# audio never goes in git (use the pi-mp3 release asset / your SD card)
+*.mp3
+*.wav
+*.ogg
+*.flac
+*.m4a
+*.aac
+*.opus
+*.zip
+media/
+# misc
+.DS_Store
+node_modules/
